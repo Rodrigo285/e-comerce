@@ -23,7 +23,7 @@
 
 ## 4. Carrinho e pedidos
 
-- [ ] NumeroPedido — `NumeroPedido.ts`: Formato e regras do identificador do pedido.
+- [x] NumeroPedido — `NumeroPedido.ts`: Formato e regras do identificador do pedido.
 - [ ] CodigoRastreio — `CodigoRastreio.ts`: Código de rastreio no formato adotado.
 - [ ] PrazoEntrega — `PrazoEntrega.ts`: Prazo válido em dias ou outra unidade definida.
 
@@ -40,6 +40,6 @@
 
 **Progresso:**
 
-- 18 Value Objects concluídos.
-- 3 Value Objects pendentes.
+- 19 Value Objects concluídos.
+- 2 Value Objects pendentes.
 - 21 Value Objects no planejamento atualizado.
