@@ -65,7 +65,6 @@ describe("NomeCliente", () => {
 
   test("Deve criar um nome capitalizado", () => {
     const nome = NomeCliente.create("rodrigo de souza borges");
-
     expect(nome.valor).toBe("Rodrigo De Souza Borges");
   });
 
