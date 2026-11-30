@@ -8,10 +8,7 @@ export default class PeriodoValidade {
     const dataInicial = new Date(valorInicial);
     const dataFinal = new Date(valorFinal);
 
-    if (
-      Number.isNaN(dataInicial.getTime()) ||
-      Number.isNaN(dataFinal.getTime())
-    ) {
+    if (Number.isNaN(dataInicial.getTime()) || Number.isNaN(dataFinal.getTime())) {
       throw new Error(Erros.PERIODO_VALIDADE_INVALIDO);
     }
 
@@ -32,8 +29,7 @@ export default class PeriodoValidade {
   dataEstaNoPeriodo(data: Date): boolean {
     if (Number.isNaN(data.getTime())) return false;
     return (
-      data.getTime() >= this.valorInicial.getTime() &&
-      data.getTime() <= this.valorFinal.getTime()
+      data.getTime() >= this.valorInicial.getTime() && data.getTime() <= this.valorFinal.getTime()
     );
   }
 }
