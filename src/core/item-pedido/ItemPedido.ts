@@ -10,17 +10,29 @@ export interface ItemPedidoProps extends EntidadeProps {
 }
 export default class ItemPedido extends Entidade<ItemPedido, ItemPedidoProps> {
   readonly produto: Produto;
-  readonly quantidade: Quantidade;
+  private _quantidade: Quantidade;
   readonly precoUnitario: Preco;
 
   private constructor(props: ItemPedidoProps) {
     super(props);
     this.produto = props.produto;
-    this.quantidade = Quantidade.create(props.quantidade);
+    this._quantidade = Quantidade.create(props.quantidade);
     this.precoUnitario = Preco.create(props.precoUnitario);
+  }
+
+  get quantidade(): Quantidade {
+    return this._quantidade;
   }
 
   static create(props: ItemPedidoProps): ItemPedido {
     return new ItemPedido(props);
+  }
+
+  alterarQuantidade(novaQuantidade: number): void {
+    this._quantidade = Quantidade.create(novaQuantidade);
+  }
+
+  subtotal(): Preco {
+    return this.precoUnitario.multiplicar(this.quantidade.valor);
   }
 }
