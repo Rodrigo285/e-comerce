@@ -24,3 +24,7 @@ test("Criar uma nova instancia na soma", () => {
   expect(resultado).not.toBe(quant2);
   expect(resultado.valor).toBe(5);
 });
+
+test("Deve lancar erro para quantidade zero", () => {
+  expect(() => Quantidade.create(0)).toThrow(Erros.QUANTIDADE_INVALIDA);
+});

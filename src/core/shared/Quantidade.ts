@@ -13,7 +13,7 @@ export default class Quantidade {
   }
 
   static isValido(valor: number): boolean {
-    return Number.isFinite(valor) && valor >= 0;
+    return Number.isFinite(valor) && valor > 0;
   }
 
   somar(outra: Quantidade): Quantidade {
