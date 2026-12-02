@@ -1,0 +1,8 @@
+export enum StatusPedido {
+  ABERTO = "ABERTO",
+  PAGO = "PAGO",
+  ENVIADO = "ENVIADO",
+  ENTREGUE = "ENTREGUE",
+  CANCELADO = "CANCELADO",
+  CONFIRMADO = "CONFIRMADO",
+}

@@ -1,0 +1,194 @@
+import Cliente from "../../../src/core/cliente/Cliente";
+import Produto, { ProdutoProps } from "../../../src/core/produto/Produto";
+import ItemPedido, {
+  ItemPedidoProps,
+} from "../../../src/core/item-pedido/ItemPedido";
+import Pedido from "../../../src/core/pedido/Pedido";
+import { StatusPedido } from "../../../src/core/pedido/StatusPedido";
+import Erros from "../../../src/constants/Erros";
+import CEP from "../../../src/core/shared/CEP";
+
+describe("Pedido", () => {
+  function criarClienteValido(): Cliente {
+    return Cliente.create({
+      nome: "Rodrigo de Souza borges",
+      email: "borgesrodrigo@outlook.com",
+      cpf: "52998224725",
+      telefone: "17 991234567",
+      endereco: {
+        cep: CEP.create("14786050"),
+        logradouro: "rua jam 9",
+        numero: "234",
+        complemento: "perto da academia",
+        bairro: "jardim anastácio",
+        cidade: "barretos",
+        estado: "sp",
+        pais: "brasil",
+      },
+    });
+  }
+
+  function criarProdutoValido(dados: ProdutoProps): Produto {
+    return Produto.create(dados);
+  }
+  const produto1 = criarProdutoValido({
+    sku: "NOT-001-CZ",
+    nomeProduto: "Notebook",
+    preco: 3500,
+    peso: 2.5,
+    dimensoes: {
+      altura: 30,
+      largura: 40,
+      comprimento: 20,
+    },
+  });
+
+  const produto2 = criarProdutoValido({
+    sku: "MOU-001-PR",
+    nomeProduto: "Mouse sem fio",
+    preco: 120,
+    peso: 0.15,
+    dimensoes: {
+      altura: 5,
+      largura: 7,
+      comprimento: 12,
+    },
+  });
+
+  const produto3 = criarProdutoValido({
+    sku: "TEC-001-PR",
+    nomeProduto: "Teclado mecânico",
+    preco: 280,
+    peso: 0.85,
+    dimensoes: {
+      altura: 4,
+      largura: 15,
+      comprimento: 45,
+    },
+  });
+
+  function criarItemPedidoValido(dados: ItemPedidoProps): ItemPedido {
+    return ItemPedido.create(dados);
+  }
+
+  const item1 = criarItemPedidoValido({
+    produto: produto1,
+    quantidade: 1,
+    precoUnitario: produto1.preco.valor,
+  });
+
+  const item2 = criarItemPedidoValido({
+    produto: produto2,
+    quantidade: 2,
+    precoUnitario: produto2.preco.valor,
+  });
+
+  const item3 = criarItemPedidoValido({
+    produto: produto3,
+    quantidade: 1,
+    precoUnitario: produto3.preco.valor,
+  });
+
+  test("Deve criar um pedido valido", () => {
+    const pedido = Pedido.create({
+      cliente: criarClienteValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    expect(pedido).toBeInstanceOf(Pedido);
+    expect(pedido.itens).toHaveLength(3);
+    expect(pedido.itens[0]).toBe(item1);
+  });
+
+  test("Deve criar um pedido valido, e alterar o status de ABERTO para CONFIRMADO ao confirmar a compra", () => {
+    const pedido = Pedido.create({
+      cliente: criarClienteValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.confirmarCompra();
+    expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
+  });
+
+  test("Deve lancar erro ao tentar adicionar itens com pedido concluido", () => {
+    const pedido = Pedido.create({
+      cliente: criarClienteValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.confirmarCompra();
+    expect(() => pedido.adicionarItem(item1)).toThrow(
+      Erros.PEDIDO_NAO_PODE_RECEBER_ITENS,
+    );
+  });
+
+  test("Deve criar um pedido valido, e lancar um erro ao tentar confirmar novamente a compra ", () => {
+    const pedido = Pedido.create({
+      cliente: criarClienteValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.confirmarCompra();
+    expect(() => pedido.confirmarCompra()).toThrow(
+      Erros.PEDIDO_NAO_PODE_SER_CONFIRMADO,
+    );
+  });
+
+  test("Deve criar um pedido valido, confirmar o pagamento apos ter comfirmado  a compra", () => {
+    const pedido = Pedido.create({
+      cliente: criarClienteValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.confirmarCompra();
+    pedido.confirmarPagamento();
+    expect(pedido.status).toBe(StatusPedido.PAGO);
+  });
+
+  test("Deve criar um pedido valido, e lancar um erro ao tentar confirmar o pagamento antes de comfirmar a compra", () => {
+    const pedido = Pedido.create({
+      cliente: criarClienteValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    expect(() => pedido.confirmarPagamento()).toThrow(
+      Erros.PEDIDO_NAO_PODE_SER_PAGO,
+    );
+  });
+
+  test("Deve lançar erro ao tentar confirmar o pagamento de um pedido já pago", () => {
+    const pedido = Pedido.create({
+      cliente: criarClienteValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.confirmarCompra();
+    pedido.confirmarPagamento();
+    expect(pedido.status).toBe(StatusPedido.PAGO);
+
+    expect(() => pedido.confirmarPagamento()).toThrow(
+      Erros.PEDIDO_NAO_PODE_SER_PAGO,
+    );
+  });
+});

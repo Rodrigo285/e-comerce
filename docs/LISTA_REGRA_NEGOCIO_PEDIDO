@@ -1,0 +1,100 @@
+Checklist — Regras de negócio da entidade Pedido
+Regras definidas até aqui
+
+1. Criação do pedido
+
+- [x] O pedido nasce com o status ABERTO.
+- [x] O pedido pertence a um cliente.
+- [x] O pedido pode nascer sem nenhum produto.
+- [x] O cliente pode adicionar produtos posteriormente.
+- [x] Cada pedido possui sua própria identificação.
+- [x] O pedido aberto deve poder ser recuperado quando o cliente voltar ao aplicativo.
+
+2. Gerenciamento dos produtos
+
+- [x] Adicionar produtos ao pedido.
+- [x] Remover produtos do pedido.
+- [x] Alterar a quantidade dos produtos.
+- [x] Se o mesmo produto for adicionado novamente, atualizar a quantidade do item existente.
+- [x] Identificar produtos pelo SKU ou identidade do produto, não pelo nome.
+- [x] Cada produto adicionado gera um ItemPedido quando ainda não existe no pedido.
+
+3. Regras de preço
+
+- [x] O Produto possui seu preço de prateleira.
+- [x] O ItemPedido guarda o preço unitário praticado naquele pedido.
+- [x] Enquanto o pedido estiver aberto, os preços acompanham os valores atuais da loja.
+- [x] Os preços podem aumentar ou diminuir.
+- [x] Ao recuperar o carrinho, os preços devem ser atualizados.
+- [x] O cliente deve ser informado quando houver alteração de preço.
+      Mensagem sugerida:
+      Os preços dos produtos estão sujeitos a alterações enquanto o pedido não for finalizado. O valor válido será o vigente no momento da confirmação da compra.
+
+4. Confirmação do pedido
+
+- [x] O cliente confirma o pedido.
+- [x] O status muda de ABERTO para AGUARDANDO_PAGAMENTO.
+- [x] Os preços ficam registrados e congelados.
+- [x] Os produtos não podem mais ser adicionados ou removidos.
+- [x] As quantidades não podem mais ser alteradas.
+- [x] O pedido mantém seu histórico.
+
+5. Pagamento
+
+- [x] O cliente escolhe uma forma de pagamento.
+- [x] O sistema encaminha a solicitação ao serviço de pagamento.
+- [x] O pagamento aprovado altera o status para PAGO.
+- [x] Uma tentativa recusada não cancela automaticamente o pedido.
+- [x] O cliente pode tentar novamente.
+- [x] O cliente pode escolher outra forma de pagamento.
+- [x] O sistema pode enviar notificações pelo aplicativo ou e-mail.
+- [x] O cliente pode receber um link para continuar o pagamento.
+
+6. Prazo de pagamento
+
+- [x] O pedido confirmado possui um prazo para pagamento.
+- [x] O prazo começa na confirmação do pedido.
+- [x] Uma troca de forma de pagamento não reinicia o prazo.
+- [x] Se o prazo terminar sem pagamento aprovado, o pedido será cancelado automaticamente.
+- [x] O prazo comercial ainda será definido.
+
+7. Cancelamento
+
+- [x] O pedido não pago dentro do prazo passa para CANCELADO.
+- [x] O pedido cancelado não pode ser reaberto.
+- [x] O histórico do pedido cancelado deve ser preservado.
+- [x] Se o cliente quiser comprar novamente, será criado outro pedido.
+- [x] O novo pedido utilizará os preços atuais da loja.
+
+8. Ciclo de vida do pedido
+   Este é o fluxo que construímos:
+   ABERTO
+   Carrinho editável · Preços atualizáveis
+
+Cliente confirma a compra
+AGUARDANDO_PAGAMENTO
+Pedido fechado · Preços congelados
+
+Resultado do pagamento
+PAGO
+Pagamento aprovado
+
+CANCELADO
+Prazo expirado sem pagamento
+
+10. Próxima etapa de desenvolvimento
+    Minha sugestão é seguir esta sequência:
+    Ordem Desenvolvimento
+    1 Criar a entidade Pedido
+    2 Definir suas propriedades e construtor
+    3 Criar os status do pedido
+    4 Implementar adicionarItem()
+    5 Implementar removerItem()
+    6 Implementar alteração de quantidade
+    7 Implementar cálculo do total
+    8 Implementar confirmação do pedido
+    9 Implementar controle de pagamento e cancelamento
+
+Uma observação: nem tudo será responsabilidade direta da entidade Pedido. Por exemplo, enviar e-mail, consultar o banco e conversar com o serviço de pagamento serão responsabilidades de outras camadas. Vamos separar isso quando chegarmos lá.
+
+Minha recomendação é salvar esta lista em docs/LISTA_REGRAS_PEDIDO.md, para termos um documento de referência durante a implementação.
