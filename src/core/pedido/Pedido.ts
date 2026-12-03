@@ -10,12 +10,12 @@ export interface PedidoProps extends EntidadeProps {
 }
 
 export default class Pedido extends Entidade<Pedido, PedidoProps> {
-  readonly itens: ItemPedido[];
+  private readonly _itens: ItemPedido[];
   private _status: StatusPedido;
 
   private constructor(props: PedidoProps) {
     super(props);
-    this.itens = [];
+    this._itens = [];
     this._status = StatusPedido.ABERTO;
   }
 
@@ -27,12 +27,15 @@ export default class Pedido extends Entidade<Pedido, PedidoProps> {
     if (this._status !== StatusPedido.ABERTO) {
       throw new Error(Erros.PEDIDO_NAO_PODE_RECEBER_ITENS);
     }
-    this.itens.push(item);
+    this._itens.push(item);
   }
 
   confirmarCompra(): void {
     if (this._status !== StatusPedido.ABERTO) {
       throw new Error(Erros.PEDIDO_NAO_PODE_SER_CONFIRMADO);
+    }
+    if (this.itens.length === 0) {
+      throw new Error(Erros.PEDIDOS_SEM_ITENS);
     }
     this._status = StatusPedido.CONFIRMADO;
   }
@@ -44,7 +47,18 @@ export default class Pedido extends Entidade<Pedido, PedidoProps> {
     this._status = StatusPedido.PAGO;
   }
 
+  cancelar(): void {
+    if (this._status === StatusPedido.CANCELADO) {
+      throw new Error(Erros.PEDIDO_JA_CANCELADO);
+    }
+    this._status = StatusPedido.CANCELADO;
+  }
+
   get status(): StatusPedido {
     return this._status;
+  }
+
+  get itens(): readonly ItemPedido[] {
+    return Object.freeze([...this._itens]);
   }
 }
