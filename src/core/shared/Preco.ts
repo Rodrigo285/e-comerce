@@ -36,7 +36,7 @@ export default class Preco {
   }
 
   calcularPercentual(percentual: number): Preco {
-    if (!Number.isFinite(percentual) || percentual <= 0) {
+    if (!Number.isFinite(percentual) || percentual < 0) {
       throw new Error(Erros.PRECO_INVALIDO);
     }
     return Preco.create(this.valor * (percentual / 100));

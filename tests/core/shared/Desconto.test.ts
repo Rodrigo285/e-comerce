@@ -1,5 +1,7 @@
 import Desconto from "../../../src/core/shared/Desconto";
 import Erros from "../../../src/constants/Erros";
+import Preco from "../../../src/core/shared/Preco";
+
 describe("Desconto", () => {
   test("Deve criar um desconto valido", () => {
     const desconto = Desconto.create(10);
@@ -35,5 +37,23 @@ describe("Desconto", () => {
 
   test("Deve lancar erro ao tentar criar desconstos com valores NaN", () => {
     expect(() => Desconto.create(NaN)).toThrow(Erros.DESCONTO_INVALIDO);
+  });
+
+  test("Deve realizar o desconto de 10% sobreo valor do produto", () => {
+    const percentagem = Desconto.create(10);
+    const valorComDesconto = percentagem.descontoPreco(Preco.create(200));
+    expect(valorComDesconto.valor).toBe(180);
+  });
+
+  test("Deve realizar o desconto de 100% sobreo valor do produto", () => {
+    const percentagem = Desconto.create(100);
+    const valorComDesconto = percentagem.descontoPreco(Preco.create(200));
+    expect(valorComDesconto.valor).toBe(0);
+  });
+
+  test("Deve realizar o desconto de 0% sobreo valor do produto", () => {
+    const percentagem = Desconto.create(0);
+    const valorComDesconto = percentagem.descontoPreco(Preco.create(200));
+    expect(valorComDesconto.valor).toBe(200);
   });
 });

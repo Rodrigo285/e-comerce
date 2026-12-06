@@ -1,4 +1,5 @@
 import Erros from "../../constants/Erros";
+import Preco from "./Preco";
 
 export default class Desconto {
   readonly valor: number;
@@ -11,5 +12,11 @@ export default class Desconto {
 
   static create(valor: number): Desconto {
     return new Desconto(valor);
+  }
+
+  descontoPreco(preco: Preco): Preco {
+    const valorPercentual = preco.calcularPercentual(this.valor);
+    const resultado = preco.subtrair(valorPercentual);
+    return resultado;
   }
 }

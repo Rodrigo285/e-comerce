@@ -107,7 +107,8 @@ test("Deve lancar erro ao aplicar percentual Infinity ", () => {
 
 test("Deve lancar erro ao aplicar percentual zero ", () => {
   const preco1 = Preco.create(45);
-  expect(() => preco1.calcularPercentual(0)).toThrow(Erros.PRECO_INVALIDO);
+  const resultado = preco1.calcularPercentual(0);
+  expect(resultado.valor).toBe(0);
 });
 
 test("Deve retorna o resultado da aplicaçao do percentual de precos", () => {

@@ -4,6 +4,7 @@ import Entidade from "../shared/Entidade";
 import ItemPedido from "../item-pedido/ItemPedido";
 import { StatusPedido } from "./StatusPedido";
 import Erros from "../../constants/Erros";
+import Preco from "../shared/Preco";
 
 export interface PedidoProps extends EntidadeProps {
   cliente: Cliente;
@@ -31,10 +32,7 @@ export default class Pedido extends Entidade<Pedido, PedidoProps> {
   }
 
   removerItens(itens: ItemPedido): void {
-    if (
-      this._status !== StatusPedido.ABERTO &&
-      this._status !== StatusPedido.CONFIRMADO
-    ) {
+    if (this._status !== StatusPedido.ABERTO && this._status !== StatusPedido.CONFIRMADO) {
       throw new Error(Erros.ITEM_NAO_PODE_SER_REMOVIDO);
     }
 
@@ -77,5 +75,11 @@ export default class Pedido extends Entidade<Pedido, PedidoProps> {
 
   get itens(): readonly ItemPedido[] {
     return Object.freeze([...this._itens]);
+  }
+
+  total(): Preco {
+    return this._itens.reduce((acumulador, item) => {
+      return acumulador.soma(item.subtotal());
+    }, Preco.create(0));
   }
 }
