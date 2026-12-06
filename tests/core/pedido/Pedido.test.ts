@@ -1,13 +1,12 @@
+import CEP from "../../../src/core/shared/CEP";
 import Cliente from "../../../src/core/cliente/Cliente";
-import Produto, { ProdutoProps } from "../../../src/core/produto/Produto";
+import Desconto from "../../../src/core/shared/Desconto";
+import Erros from "../../../src/constants/Erros";
 import ItemPedido, { ItemPedidoProps } from "../../../src/core/item-pedido/ItemPedido";
 import Pedido from "../../../src/core/pedido/Pedido";
-import { StatusPedido } from "../../../src/core/pedido/StatusPedido";
-import Erros from "../../../src/constants/Erros";
-import CEP from "../../../src/core/shared/CEP";
-import { pid } from "node:process";
-import { toBuffer } from "node:ffi";
 import Preco from "../../../src/core/shared/Preco";
+import Produto, { ProdutoProps } from "../../../src/core/produto/Produto";
+import { StatusPedido } from "../../../src/core/pedido/StatusPedido";
 
 describe("Pedido", () => {
   function criarClienteValido(): Cliente {
@@ -413,5 +412,24 @@ describe("Pedido", () => {
     expect(pedido.itens).toContain(item1);
     expect(pedido.itens).toContain(item2);
     expect(pedido.itens).toContain(item3);
+  });
+
+  test("Deve calcular o total do pedido considerando os descontos dos intens", () => {
+    const pedido = Pedido.create({
+      cliente: criarClienteValido(),
+    });
+    const item = criarItemPedidoValido({
+      produto: produto1,
+      quantidade: 2,
+      precoUnitario: 3500,
+    });
+    const descontoDez = Desconto.create(10);
+    const descontoCinco = Desconto.create(5);
+
+    item.aplicarDesconto(descontoDez);
+    item.aplicarDesconto(descontoCinco);
+
+    pedido.adicionarItem(item);
+    expect(pedido.total().valor).toBe(5985);
   });
 });
