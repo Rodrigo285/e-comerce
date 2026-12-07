@@ -32,7 +32,10 @@ export default class Pedido extends Entidade<Pedido, PedidoProps> {
   }
 
   removerItens(itens: ItemPedido): void {
-    if (this._status !== StatusPedido.ABERTO && this._status !== StatusPedido.CONFIRMADO) {
+    if (
+      this._status !== StatusPedido.ABERTO &&
+      this._status !== StatusPedido.CONFIRMADO
+    ) {
       throw new Error(Erros.ITEM_NAO_PODE_SER_REMOVIDO);
     }
 
@@ -67,6 +70,20 @@ export default class Pedido extends Entidade<Pedido, PedidoProps> {
       throw new Error(Erros.PEDIDO_JA_CANCELADO);
     }
     this._status = StatusPedido.CANCELADO;
+  }
+
+  confirmarEnvio(): void {
+    if (this._status !== StatusPedido.PAGO) {
+      throw new Error(Erros.PEDIDO_NAO_PODE_SER_ENVIADO);
+    }
+    this._status = StatusPedido.ENVIADO;
+  }
+
+  confirmarEntrega(): void {
+    if (this._status !== StatusPedido.ENVIADO) {
+      throw new Error(Erros.PEDIDO_NAO_PODE_SER_ENTREGUE);
+    }
+    this._status = StatusPedido.ENTREGUE;
   }
 
   get status(): StatusPedido {
