@@ -1,15 +1,15 @@
 import Erros from "../../constants/Erros";
 import Entidade, { EntidadeProps } from "../shared/Entidade";
-import Quantidade from "../shared/Quantidade";
+import QuantidadeEstoque from "../shared/QuantidadeEstoque";
 
 export interface EstoqueProps extends EntidadeProps {
-  quantidadeFisica: Quantidade;
-  quantidadeReservada: Quantidade;
+  quantidadeFisica: QuantidadeEstoque;
+  quantidadeReservada: QuantidadeEstoque;
 }
 
 export default class Estoque extends Entidade<Estoque, EstoqueProps> {
-  private _quantidadeFisica: Quantidade;
-  private _quantidadeReservada: Quantidade;
+  private _quantidadeFisica: QuantidadeEstoque;
+  private _quantidadeReservada: QuantidadeEstoque;
 
   private constructor(props: EstoqueProps) {
     super(props);
@@ -22,6 +22,15 @@ export default class Estoque extends Entidade<Estoque, EstoqueProps> {
 
   static create(props: EstoqueProps): Estoque {
     return new Estoque(props);
+  }
+  reservar(quantidadeSolicitada: QuantidadeEstoque): QuantidadeEstoque {
+    if (quantidadeSolicitada.valor > this.quantidadeDisponivel) {
+      throw new Error(Erros.QUANTIDADE_ESTOQUE_INSUFICIENTE);
+    }
+    this._quantidadeReservada =
+      this._quantidadeReservada.soma(quantidadeSolicitada);
+
+    return this._quantidadeReservada;
   }
 
   get quantidadeDisponivel(): number {
