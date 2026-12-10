@@ -9,9 +9,7 @@ describe("QuantidadeEstoque", () => {
   });
 
   test("Deve lancar erro ao tentar criar um QuantidadeEstoque invalida", () => {
-    expect(() => QuantidadeEstoque.create(-1)).toThrow(
-      Erros.QUANTIDADE_ESTOQUE_INVALIDA,
-    );
+    expect(() => QuantidadeEstoque.create(-1)).toThrow(Erros.QUANTIDADE_ESTOQUE_INVALIDA);
   });
 
   test("Deve criar uma QuantidadeEstoque com valor 0  ", () => {
@@ -37,5 +35,10 @@ describe("QuantidadeEstoque", () => {
     expect(resultado).not.toBe(quantidadeEstoque1);
     expect(resultado.valor).toBe(15);
     expect(resultado).toBeInstanceOf(QuantidadeEstoque);
+  });
+
+  test("Deve verificar o valor da nova quantidade apartir da subtracao", () => {
+    const quantidadeEStoque = QuantidadeEstoque.create(10);
+    expect(quantidadeEStoque.subtracao(QuantidadeEstoque.create(5)).valor).toBe(5);
   });
 });

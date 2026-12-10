@@ -18,9 +18,7 @@ describe("Estoque", () => {
   });
 
   test("Não deve criar estoque com quantidade reservada maior que a quantidade física", () => {
-    expect(() => criarEstoqueValido(10, 11)).toThrow(
-      Erros.ESTOQUE_INSUFICIENTE,
-    );
+    expect(() => criarEstoqueValido(10, 11)).toThrow(Erros.ESTOQUE_INSUFICIENTE);
   });
 
   test("Deve criar um estoque sem unidades fisicas e reservadas", () => {
@@ -43,5 +41,36 @@ describe("Estoque", () => {
       Erros.QUANTIDADE_ESTOQUE_INSUFICIENTE,
     );
     expect(estoque.quantidadeReservada).toBe(2);
+  });
+
+  test("Deve veririficar o limite do esttoque", () => {
+    const estoque = criarEstoqueValido(10, 2);
+    const quantidadeReservada = estoque.reservar(QuantidadeEstoque.create(8));
+    expect(quantidadeReservada.valor).toBe(10);
+    expect(estoque.quantidadeDisponivel).toBe(0);
+  });
+
+  test("Deve lancar erro ao tentar liberar um quantidade de estoque invalida", () => {
+    const estoque = criarEstoqueValido(20, 8);
+    expect(estoque.quantidadeReservada).toBe(8);
+    expect(() => estoque.liberarReserva(QuantidadeEstoque.create(10))).toThrow(
+      Erros.QUANTIDADE_ESTOQUE_RESERVADA_INSUFICIENTE,
+    );
+    expect(estoque.quantidadeReservada).toBe(8);
+  });
+
+  test("Deve atualizar a quantidade reservada do estoque", () => {
+    const estoque = criarEstoqueValido(20, 8);
+    expect(estoque.quantidadeDisponivel).toBe(12);
+    estoque.liberarReserva(QuantidadeEstoque.create(8));
+    expect(estoque.quantidadeReservada).toBe(0);
+    expect(estoque.quantidadeDisponivel).toBe(20);
+  });
+
+  test("Deve verificar se houve mudança no estoque com reserva em 0", () => {
+    const estoque = criarEstoqueValido(20, 0);
+    estoque.reservar(QuantidadeEstoque.create(0));
+    expect(estoque.quantidadeFisica).toBe(20);
+    expect(estoque.quantidadeDisponivel).toBe(20);
   });
 });

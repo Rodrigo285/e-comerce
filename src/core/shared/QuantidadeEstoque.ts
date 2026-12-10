@@ -21,4 +21,8 @@ export default class QuantidadeEstoque {
   soma(outra: QuantidadeEstoque): QuantidadeEstoque {
     return QuantidadeEstoque.create(this.valor + outra.valor);
   }
+
+  subtracao(outra: QuantidadeEstoque): QuantidadeEstoque {
+    return QuantidadeEstoque.create(this.valor - outra.valor);
+  }
 }
