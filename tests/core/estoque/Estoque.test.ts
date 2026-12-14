@@ -1,6 +1,7 @@
 import Estoque from "../../../src/core/estoque/Estoque";
 import QuantidadeEstoque from "../../../src/core/shared/QuantidadeEstoque";
 import Erros from "../../../src/constants/Erros";
+import { createDiffieHellmanGroup } from "node:crypto";
 
 function criarEstoqueValido(fisica = 10, reservada = 1): Estoque {
   return Estoque.create({
@@ -72,5 +73,43 @@ describe("Estoque", () => {
     estoque.reservar(QuantidadeEstoque.create(0));
     expect(estoque.quantidadeFisica).toBe(20);
     expect(estoque.quantidadeDisponivel).toBe(20);
+  });
+
+  test("Deve aidicionar unidades a um estoque ja criado", () => {
+    const estoque = criarEstoqueValido(50, 20);
+    estoque.adicionarEstoque(QuantidadeEstoque.create(30));
+    expect(estoque.quantidadeFisica).toBe(80);
+    expect(estoque.quantidadeReservada).toBe(20);
+    expect(estoque.quantidadeDisponivel).toBe(60);
+  });
+
+  test("Deve lancar um erro ao tentar adicionar quantidade 0 ao estoque", () => {
+    const estoque = criarEstoqueValido(50, 20);
+    expect(() => estoque.adicionarEstoque(QuantidadeEstoque.create(0))).toThrow(
+      Erros.QUANTIDADE_ESTOQUE_INVALIDA,
+    );
+    expect(estoque.quantidadeFisica).toBe(50);
+    expect(estoque.quantidadeDisponivel).toBe(30);
+    expect(estoque.quantidadeReservada).toBe(20);
+  });
+
+  test("Deve remover a quantidade do estoque", () => {
+    const estoque = criarEstoqueValido(100, 30);
+    expect(estoque.quantidadeFisica).toBe(100);
+    expect(estoque.quantidadeReservada).toBe(30);
+    expect(estoque.quantidadeDisponivel).toBe(70);
+    estoque.removerEstoque(QuantidadeEstoque.create(69));
+    expect(estoque.quantidadeFisica).toBe(31);
+    expect(estoque.quantidadeDisponivel).toBe(1);
+  });
+
+  test("Deve lancar erro ao tentar remover quantidade maior que a quantidade disponivel", () => {
+    const estoque = criarEstoqueValido(100, 30);
+    expect(() => estoque.removerEstoque(QuantidadeEstoque.create(71))).toThrow(
+      Erros.QUANTIDADE_ESTOQUE_INVALIDA,
+    );
+    expect(estoque.quantidadeFisica).toBe(100);
+    expect(estoque.quantidadeDisponivel).toBe(70);
+    expect(estoque.quantidadeReservada).toBe(30);
   });
 });

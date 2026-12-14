@@ -40,6 +40,20 @@ export default class Estoque extends Entidade<Estoque, EstoqueProps> {
     return this._quantidadeReservada;
   }
 
+  adicionarEstoque(novaQuantidadeEstoque: QuantidadeEstoque): void {
+    if (novaQuantidadeEstoque.valor === 0) {
+      throw new Error(Erros.QUANTIDADE_ESTOQUE_INVALIDA);
+    }
+    this._quantidadeFisica = this._quantidadeFisica.soma(novaQuantidadeEstoque);
+  }
+
+  removerEstoque(quantidadeRemover: QuantidadeEstoque): void {
+    if (quantidadeRemover.valor === 0 || quantidadeRemover.valor > this.quantidadeDisponivel) {
+      throw new Error(Erros.QUANTIDADE_ESTOQUE_INVALIDA);
+    }
+    this._quantidadeFisica = this._quantidadeFisica.subtracao(quantidadeRemover);
+  }
+
   get quantidadeDisponivel(): number {
     return this._quantidadeFisica.valor - this._quantidadeReservada.valor;
   }
