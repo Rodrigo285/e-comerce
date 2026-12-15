@@ -2,9 +2,7 @@ import CEP from "../../../src/core/shared/CEP";
 import Cliente from "../../../src/core/cliente/Cliente";
 import Desconto from "../../../src/core/shared/Desconto";
 import Erros from "../../../src/constants/Erros";
-import ItemPedido, {
-  ItemPedidoProps,
-} from "../../../src/core/item-pedido/ItemPedido";
+import ItemPedido, { ItemPedidoProps } from "../../../src/core/item-pedido/ItemPedido";
 import Pedido from "../../../src/core/pedido/Pedido";
 import Preco from "../../../src/core/shared/Preco";
 import Produto, { ProdutoProps } from "../../../src/core/produto/Produto";
@@ -91,6 +89,12 @@ describe("Pedido", () => {
     precoUnitario: produto3.preco.valor,
   });
 
+  const itemNaoAdicionado = ItemPedido.create({
+    produto: produto1,
+    quantidade: 2,
+    precoUnitario: produto1.preco.valor,
+  });
+
   test("Deve criar um pedido valido", () => {
     const pedido = Pedido.create({
       cliente: criarClienteValido(),
@@ -130,9 +134,7 @@ describe("Pedido", () => {
 
     expect(pedido.status).toBe(StatusPedido.ABERTO);
     pedido.confirmarCompra();
-    expect(() => pedido.adicionarItem(item1)).toThrow(
-      Erros.PEDIDO_NAO_PODE_RECEBER_ITENS,
-    );
+    expect(() => pedido.adicionarItem(item1)).toThrow(Erros.PEDIDO_NAO_PODE_RECEBER_ITENS);
   });
 
   test("Deve criar um pedido valido, e lancar um erro ao tentar confirmar novamente a compra ", () => {
@@ -145,9 +147,7 @@ describe("Pedido", () => {
 
     expect(pedido.status).toBe(StatusPedido.ABERTO);
     pedido.confirmarCompra();
-    expect(() => pedido.confirmarCompra()).toThrow(
-      Erros.PEDIDO_NAO_PODE_SER_CONFIRMADO,
-    );
+    expect(() => pedido.confirmarCompra()).toThrow(Erros.PEDIDO_NAO_PODE_SER_CONFIRMADO);
   });
 
   test("Deve criar um pedido valido, confirmar o pagamento apos ter comfirmado  a compra", () => {
@@ -173,9 +173,7 @@ describe("Pedido", () => {
     pedido.adicionarItem(item3);
 
     expect(pedido.status).toBe(StatusPedido.ABERTO);
-    expect(() => pedido.confirmarPagamento()).toThrow(
-      Erros.PEDIDO_NAO_PODE_SER_PAGO,
-    );
+    expect(() => pedido.confirmarPagamento()).toThrow(Erros.PEDIDO_NAO_PODE_SER_PAGO);
   });
 
   test("Deve lançar erro ao tentar confirmar o pagamento de um pedido já pago", () => {
@@ -191,9 +189,7 @@ describe("Pedido", () => {
     pedido.confirmarPagamento();
     expect(pedido.status).toBe(StatusPedido.PAGO);
 
-    expect(() => pedido.confirmarPagamento()).toThrow(
-      Erros.PEDIDO_NAO_PODE_SER_PAGO,
-    );
+    expect(() => pedido.confirmarPagamento()).toThrow(Erros.PEDIDO_NAO_PODE_SER_PAGO);
   });
 
   test("Deve se possivel cancelar um pedido com status aberto", () => {
@@ -266,9 +262,7 @@ describe("Pedido", () => {
     pedido.confirmarCompra();
     pedido.cancelar();
     expect(pedido.status).toBe(StatusPedido.CANCELADO);
-    expect(() => pedido.confirmarPagamento()).toThrow(
-      Erros.PEDIDO_NAO_PODE_SER_PAGO,
-    );
+    expect(() => pedido.confirmarPagamento()).toThrow(Erros.PEDIDO_NAO_PODE_SER_PAGO);
     expect(pedido.status).toBe(StatusPedido.CANCELADO);
   });
 
@@ -282,9 +276,7 @@ describe("Pedido", () => {
 
     expect(pedido.status).toBe(StatusPedido.ABERTO);
     pedido.cancelar();
-    expect(() => pedido.adicionarItem(item1)).toThrow(
-      Erros.PEDIDO_NAO_PODE_RECEBER_ITENS,
-    );
+    expect(() => pedido.adicionarItem(item1)).toThrow(Erros.PEDIDO_NAO_PODE_RECEBER_ITENS);
     expect(pedido.status).toBe(StatusPedido.CANCELADO);
     expect(pedido.itens.length).toBe(3);
   });
@@ -368,9 +360,7 @@ describe("Pedido", () => {
     expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
     pedido.confirmarPagamento();
     expect(pedido.status).toBe(StatusPedido.PAGO);
-    expect(() => pedido.removerItens(item1)).toThrow(
-      Erros.ITEM_NAO_PODE_SER_REMOVIDO,
-    );
+    expect(() => pedido.removerItens(item1)).toThrow(Erros.ITEM_NAO_PODE_SER_REMOVIDO);
     expect(pedido.status).toBe(StatusPedido.PAGO);
     expect(pedido.itens).toHaveLength(3);
   });
@@ -390,9 +380,7 @@ describe("Pedido", () => {
     expect(pedido.status).toBe(StatusPedido.PAGO);
     pedido.confirmarEnvio();
     expect(pedido.status).toBe(StatusPedido.ENVIADO);
-    expect(() => pedido.removerItens(item1)).toThrow(
-      Erros.ITEM_NAO_PODE_SER_REMOVIDO,
-    );
+    expect(() => pedido.removerItens(item1)).toThrow(Erros.ITEM_NAO_PODE_SER_REMOVIDO);
     expect(pedido.status).toBe(StatusPedido.ENVIADO);
   });
 
@@ -413,9 +401,7 @@ describe("Pedido", () => {
     expect(pedido.status).toBe(StatusPedido.ENVIADO);
     pedido.confirmarEntrega();
     expect(pedido.status).toBe(StatusPedido.ENTREGUE);
-    expect(() => pedido.removerItens(item1)).toThrow(
-      Erros.ITEM_NAO_PODE_SER_REMOVIDO,
-    );
+    expect(() => pedido.removerItens(item1)).toThrow(Erros.ITEM_NAO_PODE_SER_REMOVIDO);
     expect(pedido.status).toBe(StatusPedido.ENTREGUE);
   });
 
@@ -434,9 +420,7 @@ describe("Pedido", () => {
     expect(pedido.status).toBe(StatusPedido.PAGO);
     pedido.cancelar();
     expect(pedido.status).toBe(StatusPedido.CANCELADO);
-    expect(() => pedido.removerItens(item1)).toThrow(
-      Erros.ITEM_NAO_PODE_SER_REMOVIDO,
-    );
+    expect(() => pedido.removerItens(item1)).toThrow(Erros.ITEM_NAO_PODE_SER_REMOVIDO);
     expect(pedido.itens).toHaveLength(3);
     expect(pedido.itens).toContain(item1);
     expect(pedido.itens).toContain(item2);
@@ -488,9 +472,7 @@ describe("Pedido", () => {
     });
     pedido.adicionarItem(item);
     expect(pedido.status).toBe(StatusPedido.ABERTO);
-    expect(() => pedido.confirmarEnvio()).toThrow(
-      Erros.PEDIDO_NAO_PODE_SER_ENVIADO,
-    );
+    expect(() => pedido.confirmarEnvio()).toThrow(Erros.PEDIDO_NAO_PODE_SER_ENVIADO);
   });
 
   test("Deve confirmar a entrega de um pedido enviado", () => {
@@ -521,9 +503,47 @@ describe("Pedido", () => {
     });
     pedido.adicionarItem(item);
     expect(pedido.status).toBe(StatusPedido.ABERTO);
-    expect(() => pedido.confirmarEntrega()).toThrow(
-      Erros.PEDIDO_NAO_PODE_SER_ENTREGUE,
-    );
+    expect(() => pedido.confirmarEntrega()).toThrow(Erros.PEDIDO_NAO_PODE_SER_ENTREGUE);
     expect(pedido.status).toBe(StatusPedido.ABERTO);
+  });
+
+  test("Deve criar um pedido valido e alterar a quantidade pelo metodo do pedido", () => {
+    const pedido = Pedido.create({
+      cliente: criarClienteValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.alterarQuantidadeItem(item1, 5);
+    expect(item1.quantidade.valor).toBe(5);
+  });
+
+  test("Deve lancar erro ao tentar alterar a quantidade pelo metodo do pedido", () => {
+    const pedido = Pedido.create({
+      cliente: criarClienteValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+    pedido.confirmarCompra();
+    expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
+    expect(() => pedido.alterarQuantidadeItem(item1, 5)).toThrow(
+      Erros.PEDIDO_NAO_PODE_ALTERAR_ITENS,
+    );
+    expect(item1.quantidade.valor).toBe(5);
+  });
+
+  test("Deve lancar erro ao tentar alterar a quantidade de item que nao foi encontrado", () => {
+    const pedido = Pedido.create({ cliente: criarClienteValido() });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    expect(() => pedido.alterarQuantidadeItem(itemNaoAdicionado, 5)).toThrow(
+      Erros.ITEM_NAO_ENCONTRADO,
+    );
   });
 });

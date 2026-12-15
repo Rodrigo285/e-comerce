@@ -32,10 +32,7 @@ export default class Pedido extends Entidade<Pedido, PedidoProps> {
   }
 
   removerItens(itens: ItemPedido): void {
-    if (
-      this._status !== StatusPedido.ABERTO &&
-      this._status !== StatusPedido.CONFIRMADO
-    ) {
+    if (this._status !== StatusPedido.ABERTO && this._status !== StatusPedido.CONFIRMADO) {
       throw new Error(Erros.ITEM_NAO_PODE_SER_REMOVIDO);
     }
 
@@ -84,6 +81,19 @@ export default class Pedido extends Entidade<Pedido, PedidoProps> {
       throw new Error(Erros.PEDIDO_NAO_PODE_SER_ENTREGUE);
     }
     this._status = StatusPedido.ENTREGUE;
+  }
+
+  alterarQuantidadeItem(item: ItemPedido, novaQuantidade: number): void {
+    if (this._status !== StatusPedido.ABERTO) {
+      throw new Error(Erros.PEDIDO_NAO_PODE_ALTERAR_ITENS);
+    }
+    const existeItem = this._itens.some((elemento) => elemento.id === item.id);
+
+    if (!existeItem) {
+      throw new Error(Erros.ITEM_NAO_ENCONTRADO);
+    }
+
+    item.alterarQuantidade(novaQuantidade);
   }
 
   get status(): StatusPedido {
