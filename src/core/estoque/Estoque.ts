@@ -27,6 +27,10 @@ export default class Estoque extends Entidade<Estoque, EstoqueProps> {
     if (quantidadeSolicitada.valor > this.quantidadeDisponivel) {
       throw new Error(Erros.QUANTIDADE_ESTOQUE_INSUFICIENTE);
     }
+
+    if (quantidadeSolicitada.valor === 0) {
+      throw new Error(Erros.QUANTIDADE_ESTOQUE_INSUFICIENTE);
+    }
     this._quantidadeReservada = this._quantidadeReservada.soma(quantidadeSolicitada);
 
     return this._quantidadeReservada;

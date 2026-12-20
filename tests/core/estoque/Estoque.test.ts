@@ -68,10 +68,13 @@ describe("Estoque", () => {
     expect(estoque.quantidadeDisponivel).toBe(20);
   });
 
-  test("Deve verificar se houve mudança no estoque com reserva em 0", () => {
+  test("Deve lancar erro ao tentar reservar quantidade zero", () => {
     const estoque = criarEstoqueValido(20, 0);
-    estoque.reservar(QuantidadeEstoque.create(0));
+    expect(() => estoque.reservar(QuantidadeEstoque.create(0))).toThrow(
+      Erros.QUANTIDADE_ESTOQUE_INSUFICIENTE,
+    );
     expect(estoque.quantidadeFisica).toBe(20);
+    expect(estoque.quantidadeReservada).toBe(0);
     expect(estoque.quantidadeDisponivel).toBe(20);
   });
 
