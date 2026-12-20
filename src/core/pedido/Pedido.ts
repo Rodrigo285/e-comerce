@@ -1,23 +1,27 @@
-import Cliente from "../cliente/Cliente";
 import { EntidadeProps } from "../shared/Entidade";
 import Entidade from "../shared/Entidade";
 import ItemPedido from "../item-pedido/ItemPedido";
 import { StatusPedido } from "./StatusPedido";
 import Erros from "../../constants/Erros";
 import Preco from "../shared/Preco";
+import Endereco from "../shared/Endereco";
+import Id from "../shared/Id";
 
 export interface PedidoProps extends EntidadeProps {
-  cliente: Cliente;
+  clienteId: Id;
+  enderecoEntrega: Endereco;
 }
 
 export default class Pedido extends Entidade<Pedido, PedidoProps> {
   private readonly _itens: ItemPedido[];
   private _status: StatusPedido;
+  readonly enderecoEntrega: Endereco;
 
   private constructor(props: PedidoProps) {
     super(props);
     this._itens = [];
     this._status = StatusPedido.ABERTO;
+    this.enderecoEntrega = props.enderecoEntrega;
   }
 
   static create(props: PedidoProps): Pedido {
@@ -102,6 +106,10 @@ export default class Pedido extends Entidade<Pedido, PedidoProps> {
 
   get itens(): readonly ItemPedido[] {
     return Object.freeze([...this._itens]);
+  }
+
+  get clienteId(): Id {
+    return this.props.clienteId;
   }
 
   total(): Preco {

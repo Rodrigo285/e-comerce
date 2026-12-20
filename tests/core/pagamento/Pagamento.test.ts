@@ -6,12 +6,9 @@ import Produto from "../../../src/core/produto/Produto";
 import { ItemPedidoProps } from "../../../src/core/item-pedido/ItemPedido";
 import { ProdutoProps } from "../../../src/core/produto/Produto";
 import Pagamento from "../../../src/core/pagamento/Pagamento";
-import { PagamentoProps } from "../../../src/core/pagamento/Pagamento";
 import FormaPagamento from "../../../src/core/pagamento/FormaPagamento";
-import Preco from "../../../src/core/shared/Preco";
 import StatusPagamento from "../../../src/core/pagamento/StatusPagamento";
 import Erros from "../../../src/constants/Erros";
-import { StatusPedido } from "../../../src/core/pedido/StatusPedido";
 
 function criarClienteValido(): Cliente {
   return Cliente.create({
@@ -110,7 +107,7 @@ describe("Pagamento", () => {
   test("Deve criar um pagamento para um pedido confirmado", () => {
     const pedido = criarPedidoConfirmado();
     const pagamento = Pagamento.create({
-      pedido: pedido,
+      pedidoId: pedido.id,
       formaPagamento: FormaPagamento.PIX,
       valor: pedido.total(),
     });
@@ -120,7 +117,7 @@ describe("Pagamento", () => {
   test("Deve criar um pagamento para um pedido confirmado e verificar a mudança de status", () => {
     const pedido = criarPedidoConfirmado();
     const pagamento = Pagamento.create({
-      pedido: pedido,
+      pedidoId: pedido.id,
       formaPagamento: FormaPagamento.PIX,
       valor: pedido.total(),
     });
@@ -132,7 +129,7 @@ describe("Pagamento", () => {
   test("Deve impedir a aprovaçao de um pagamento ja aprovado", () => {
     const pedido = criarPedidoConfirmado();
     const pagamento = Pagamento.create({
-      pedido: pedido,
+      pedidoId: pedido.id,
       formaPagamento: FormaPagamento.CARTAO_CREDITO,
       valor: pedido.total(),
     });
@@ -146,7 +143,7 @@ describe("Pagamento", () => {
   test("Deve impedir a recusa de um pagamento que nao esteja pendente", () => {
     const pedido = criarPedidoConfirmado();
     const pagamento = Pagamento.create({
-      pedido: pedido,
+      pedidoId: pedido.id,
       formaPagamento: FormaPagamento.CARTAO_DEBITO,
       valor: pedido.total(),
     });
@@ -160,7 +157,7 @@ describe("Pagamento", () => {
   test("Deve permitir cancelar um  pagamento com status aprovado", () => {
     const pedido = criarPedidoConfirmado();
     const pagamento = Pagamento.create({
-      pedido: pedido,
+      pedidoId: pedido.id,
       formaPagamento: FormaPagamento.CARTAO_DEBITO,
       valor: pedido.total(),
     });
@@ -174,7 +171,7 @@ describe("Pagamento", () => {
   test("Deve impedir o cancelamento de um pagamento cancelado", () => {
     const pedido = criarPedidoConfirmado();
     const pagamento = Pagamento.create({
-      pedido: pedido,
+      pedidoId: pedido.id,
       formaPagamento: FormaPagamento.CARTAO_DEBITO,
       valor: pedido.total(),
     });
@@ -187,23 +184,10 @@ describe("Pagamento", () => {
     expect(pagamento.status).toBe(StatusPagamento.CANCELADO);
   });
 
-  test("Deve impedir a criaçao de pagamento para um pedido nao confirmado", () => {
-    const pedido = Pedido.create({ cliente: criarClienteValido() });
-    pedido.adicionarItem(item1);
-    expect(() =>
-      Pagamento.create({
-        pedido: pedido,
-        formaPagamento: FormaPagamento.BOLETO,
-        valor: pedido.total(),
-      }),
-    ).toThrow(Erros.PEDIDO_NAO_PODE_RECEBER_PAGAMENTO);
-    expect(pedido.status).toBe(StatusPedido.ABERTO);
-  });
-
   test("Deve permitir recusar um pagamento pendente", () => {
     const pedido = criarPedidoConfirmado();
     const pagamento = Pagamento.create({
-      pedido: pedido,
+      pedidoId: pedido.id,
       formaPagamento: FormaPagamento.CARTAO_DEBITO,
       valor: pedido.total(),
     });

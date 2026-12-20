@@ -7,9 +7,24 @@ import Pedido from "../../../src/core/pedido/Pedido";
 import Preco from "../../../src/core/shared/Preco";
 import Produto, { ProdutoProps } from "../../../src/core/produto/Produto";
 import { StatusPedido } from "../../../src/core/pedido/StatusPedido";
+import Endereco from "../../../src/core/shared/Endereco";
+import Id from "../../../src/core/shared/Id";
+
+function criarEnderecoValido(): Endereco {
+  return Endereco.create({
+    cep: CEP.create("14786050"),
+    logradouro: "rua jam 9",
+    numero: "234",
+    complemento: "perto da academia",
+    bairro: "jardim anastácio",
+    cidade: "barretos",
+    estado: "sp",
+    pais: "brasil",
+  });
+}
 
 describe("Pedido", () => {
-  function criarClienteValido(): Cliente {
+  function criarClienteIdValido(): Id {
     return Cliente.create({
       nome: "Rodrigo de Souza borges",
       email: "borgesrodrigo@outlook.com",
@@ -25,7 +40,7 @@ describe("Pedido", () => {
         estado: "sp",
         pais: "brasil",
       },
-    });
+    }).id;
   }
 
   function criarProdutoValido(dados: ProdutoProps): Produto {
@@ -97,7 +112,8 @@ describe("Pedido", () => {
 
   test("Deve criar um pedido valido", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -113,7 +129,8 @@ describe("Pedido", () => {
 
   test("Deve criar um pedido valido, e alterar o status de ABERTO para CONFIRMADO ao confirmar a compra", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -126,7 +143,8 @@ describe("Pedido", () => {
 
   test("Deve lancar erro ao tentar adicionar itens com pedido concluido", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -139,7 +157,8 @@ describe("Pedido", () => {
 
   test("Deve criar um pedido valido, e lancar um erro ao tentar confirmar novamente a compra ", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -152,7 +171,8 @@ describe("Pedido", () => {
 
   test("Deve criar um pedido valido, confirmar o pagamento apos ter comfirmado  a compra", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -166,7 +186,8 @@ describe("Pedido", () => {
 
   test("Deve criar um pedido valido, e lancar um erro ao tentar confirmar o pagamento antes de comfirmar a compra", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -178,7 +199,8 @@ describe("Pedido", () => {
 
   test("Deve lançar erro ao tentar confirmar o pagamento de um pedido já pago", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -194,7 +216,8 @@ describe("Pedido", () => {
 
   test("Deve se possivel cancelar um pedido com status aberto", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -207,7 +230,8 @@ describe("Pedido", () => {
 
   test("Deve lancar erro ao tentar cancelar um pedido ja cancelado", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -220,7 +244,8 @@ describe("Pedido", () => {
 
   test("Deve se possivel cancelar um pedido com status confirmado", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -235,7 +260,8 @@ describe("Pedido", () => {
 
   test("Deve se possivel cancelar um pedido que foi pago", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -252,7 +278,8 @@ describe("Pedido", () => {
 
   test("Deve lancar um erro ao tentar pagar um pedido cancelado", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -268,7 +295,8 @@ describe("Pedido", () => {
 
   test("Deve lancar um erro ao tentar adicionar itens a um pedido cancelado ", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -283,7 +311,8 @@ describe("Pedido", () => {
 
   test("Deve lancar um erro ao tentar confirmar compra com um pedido sem itens ", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     expect(pedido.status).toBe(StatusPedido.ABERTO);
     expect(() => pedido.confirmarCompra()).toThrow(Erros.PEDIDOS_SEM_ITENS);
@@ -293,7 +322,8 @@ describe("Pedido", () => {
 
   test("Deve lancar um erro ao tentar adicionar um item atraves do getter", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     expect(() => {
       (pedido.itens as ItemPedido[]).push(item1);
@@ -303,7 +333,8 @@ describe("Pedido", () => {
 
   test("Deve remover um item de um pedido aberto", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -318,7 +349,8 @@ describe("Pedido", () => {
 
   test("Deve remover um item de um pedido confirmado", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -333,7 +365,8 @@ describe("Pedido", () => {
 
   test("Deve remover um item de um pedido que nao possui itens", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -349,7 +382,8 @@ describe("Pedido", () => {
 
   test("Deve remover um item de um pedido pago", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -367,7 +401,8 @@ describe("Pedido", () => {
 
   test("Deve lancar erro ao tentar remover item de um pedido enviado", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -386,7 +421,8 @@ describe("Pedido", () => {
 
   test("Deve lancar erro ao tentar remover item de um pedido entregue", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -407,7 +443,8 @@ describe("Pedido", () => {
 
   test("Nao deve remover um item de um pedido cancelado", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -429,7 +466,8 @@ describe("Pedido", () => {
 
   test("Deve calcular o total do pedido considerando os descontos dos intens", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     const item = criarItemPedidoValido({
       produto: produto1,
@@ -447,7 +485,10 @@ describe("Pedido", () => {
   });
 
   test("Deve confirmar o envio de um pedido pago", () => {
-    const pedido = Pedido.create({ cliente: criarClienteValido() });
+    const pedido = Pedido.create({
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
+    });
     const item = criarItemPedidoValido({
       produto: produto1,
       quantidade: 2,
@@ -464,7 +505,10 @@ describe("Pedido", () => {
   });
 
   test("Deve lancar o erro ao tentar enviar um pedido aberto", () => {
-    const pedido = Pedido.create({ cliente: criarClienteValido() });
+    const pedido = Pedido.create({
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
+    });
     const item = criarItemPedidoValido({
       produto: produto1,
       quantidade: 2,
@@ -476,7 +520,10 @@ describe("Pedido", () => {
   });
 
   test("Deve confirmar a entrega de um pedido enviado", () => {
-    const pedido = Pedido.create({ cliente: criarClienteValido() });
+    const pedido = Pedido.create({
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
+    });
     const item = criarItemPedidoValido({
       produto: produto1,
       quantidade: 2,
@@ -495,7 +542,10 @@ describe("Pedido", () => {
   });
 
   test("Deve lancar um erro ao tentar confirmar um entrega de um pedido nao enviado", () => {
-    const pedido = Pedido.create({ cliente: criarClienteValido() });
+    const pedido = Pedido.create({
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
+    });
     const item = criarItemPedidoValido({
       produto: produto1,
       quantidade: 2,
@@ -509,7 +559,8 @@ describe("Pedido", () => {
 
   test("Deve criar um pedido valido e alterar a quantidade pelo metodo do pedido", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -522,7 +573,8 @@ describe("Pedido", () => {
 
   test("Deve lancar erro ao tentar alterar a quantidade pelo metodo do pedido", () => {
     const pedido = Pedido.create({
-      cliente: criarClienteValido(),
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
@@ -536,7 +588,10 @@ describe("Pedido", () => {
   });
 
   test("Deve lancar erro ao tentar alterar a quantidade de item que nao foi encontrado", () => {
-    const pedido = Pedido.create({ cliente: criarClienteValido() });
+    const pedido = Pedido.create({
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
+    });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
     pedido.adicionarItem(item3);
@@ -545,5 +600,16 @@ describe("Pedido", () => {
     expect(() => pedido.alterarQuantidadeItem(itemNaoAdicionado, 5)).toThrow(
       Erros.ITEM_NAO_ENCONTRADO,
     );
+  });
+
+  it("deve retornar o ID do cliente", () => {
+    const clienteId = criarClienteIdValido();
+
+    const pedido = Pedido.create({
+      clienteId,
+      enderecoEntrega: criarEnderecoValido(),
+    });
+
+    expect(pedido.clienteId).toBe(clienteId);
   });
 });

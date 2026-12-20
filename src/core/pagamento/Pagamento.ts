@@ -1,13 +1,12 @@
 import Entidade, { EntidadeProps } from "../shared/Entidade";
-import Pedido from "../pedido/Pedido";
 import FormaPagamento from "./FormaPagamento";
 import Preco from "../shared/Preco";
-import { StatusPedido } from "../pedido/StatusPedido";
 import StatusPagamento from "./StatusPagamento";
 import Erros from "../../constants/Erros";
+import Id from "../shared/Id";
 
 export interface PagamentoProps extends EntidadeProps {
-  pedido: Pedido;
+  pedidoId: Id;
   formaPagamento: FormaPagamento;
   valor: Preco;
 }
@@ -20,10 +19,7 @@ export default class Pagamento extends Entidade<Pagamento, PagamentoProps> {
   }
 
   static create(props: PagamentoProps): Pagamento {
-    if (props.pedido.status === StatusPedido.CONFIRMADO) {
-      return new Pagamento(props);
-    }
-    throw new Error(Erros.PEDIDO_NAO_PODE_RECEBER_PAGAMENTO);
+    return new Pagamento(props);
   }
 
   get status(): StatusPagamento {
