@@ -347,7 +347,7 @@ describe("Pedido", () => {
     expect(pedido.itens).not.toContain(item1);
   });
 
-  test("Deve remover um item de um pedido confirmado", () => {
+  test("Deve lancar erro ao tentar remover o item de um pedido confirmado", () => {
     const pedido = Pedido.create({
       clienteId: criarClienteIdValido(),
       enderecoEntrega: criarEnderecoValido(),
@@ -358,26 +358,23 @@ describe("Pedido", () => {
 
     expect(pedido.status).toBe(StatusPedido.ABERTO);
     pedido.confirmarCompra();
-    pedido.removerItens(item1);
-    expect(pedido.status).toBe(StatusPedido.ABERTO);
-    expect(pedido.itens.length).toBe(2);
+    expect(() => pedido.removerItens(item1)).toThrow(Erros.ITEM_NAO_PODE_SER_REMOVIDO);
+    expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
+    expect(pedido.itens.length).toBe(3);
   });
 
-  test("Deve remover um item de um pedido que nao possui itens", () => {
+  test("Deve lancar erro ao tentar remorer um item que nao foi adicionado ao pedido", () => {
     const pedido = Pedido.create({
       clienteId: criarClienteIdValido(),
       enderecoEntrega: criarEnderecoValido(),
     });
     pedido.adicionarItem(item1);
     pedido.adicionarItem(item2);
+
     expect(pedido.status).toBe(StatusPedido.ABERTO);
-    pedido.confirmarCompra();
-    expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
-    pedido.removerItens(item3);
-    expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
-    expect(pedido.itens).toHaveLength(2);
-    expect(pedido.itens).toContain(item1);
-    expect(pedido.itens).toContain(item2);
+    expect(() => pedido.removerItens(item3)).toThrow(Erros.ITEM_NAO_ENCONTRADO);
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    expect(pedido.itens.length).toBe(2);
   });
 
   test("Deve remover um item de um pedido pago", () => {

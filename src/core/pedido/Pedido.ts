@@ -36,17 +36,15 @@ export default class Pedido extends Entidade<Pedido, PedidoProps> {
   }
 
   removerItens(itens: ItemPedido): void {
-    if (this._status !== StatusPedido.ABERTO && this._status !== StatusPedido.CONFIRMADO) {
+    if (this._status !== StatusPedido.ABERTO) {
       throw new Error(Erros.ITEM_NAO_PODE_SER_REMOVIDO);
     }
 
     const indice = this._itens.findIndex((item) => item.id === itens.id);
     if (indice === -1) {
-      return;
+      throw new Error(Erros.ITEM_NAO_ENCONTRADO);
     }
     this._itens.splice(indice, 1);
-
-    this._status = StatusPedido.ABERTO;
   }
 
   confirmarCompra(): void {
