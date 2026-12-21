@@ -68,6 +68,13 @@ export default class Pedido extends Entidade<Pedido, PedidoProps> {
     if (this._status === StatusPedido.CANCELADO) {
       throw new Error(Erros.PEDIDO_JA_CANCELADO);
     }
+    if (
+      this._status !== StatusPedido.ABERTO &&
+      this._status !== StatusPedido.CONFIRMADO &&
+      this._status !== StatusPedido.PAGO
+    ) {
+      throw new Error(Erros.PEDIDO_NAO_PODE_SER_CANCELADO);
+    }
     this._status = StatusPedido.CANCELADO;
   }
 
