@@ -9,6 +9,7 @@ import Produto, { ProdutoProps } from "../../../src/core/produto/Produto";
 import { StatusPedido } from "../../../src/core/pedido/StatusPedido";
 import Endereco from "../../../src/core/shared/Endereco";
 import Id from "../../../src/core/shared/Id";
+import { pipeline } from "node:stream";
 
 function criarEnderecoValido(): Endereco {
   return Endereco.create({
@@ -599,7 +600,7 @@ describe("Pedido", () => {
     );
   });
 
-  it("deve retornar o ID do cliente", () => {
+  test("deve retornar o ID do cliente", () => {
     const clienteId = criarClienteIdValido();
 
     const pedido = Pedido.create({
@@ -608,5 +609,115 @@ describe("Pedido", () => {
     });
 
     expect(pedido.clienteId).toBe(clienteId);
+  });
+
+  test("Deve cancelar um pedido com status aberto", () => {
+    const clienteId = criarClienteIdValido();
+    const pedido = Pedido.create({
+      clienteId,
+      enderecoEntrega: criarEnderecoValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.cancelar();
+    expect(pedido.status).toBe(StatusPedido.CANCELADO);
+  });
+
+  test("Deve cancelar um pedido com status confirmado", () => {
+    const clienteId = criarClienteIdValido();
+    const pedido = Pedido.create({
+      clienteId,
+      enderecoEntrega: criarEnderecoValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.confirmarCompra();
+    expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
+    pedido.cancelar();
+    expect(pedido.status).toBe(StatusPedido.CANCELADO);
+  });
+
+  test("Deve cancelar um pedido com status pago", () => {
+    const clienteId = criarClienteIdValido();
+    const pedido = Pedido.create({
+      clienteId,
+      enderecoEntrega: criarEnderecoValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.confirmarCompra();
+    expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
+    pedido.confirmarPagamento();
+    expect(pedido.status).toBe(StatusPedido.PAGO);
+    pedido.cancelar();
+    expect(pedido.status).toBe(StatusPedido.CANCELADO);
+  });
+
+  test("Deve lancar erro ao tentar cancelar um pedido ja cancelado", () => {
+    const clienteId = criarClienteIdValido();
+    const pedido = Pedido.create({
+      clienteId,
+      enderecoEntrega: criarEnderecoValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.confirmarCompra();
+    expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
+    pedido.confirmarPagamento();
+    expect(pedido.status).toBe(StatusPedido.PAGO);
+    pedido.cancelar();
+    expect(pedido.status).toBe(StatusPedido.CANCELADO);
+    expect(() => pedido.cancelar()).toThrow(Erros.PEDIDO_JA_CANCELADO);
+    expect(pedido.status).toBe(StatusPedido.CANCELADO);
+  });
+
+  test("Deve lancar erro ao tentar cancelar um pedido com status enviado", () => {
+    const clienteId = criarClienteIdValido();
+    const pedido = Pedido.create({
+      clienteId,
+      enderecoEntrega: criarEnderecoValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.confirmarCompra();
+    expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
+    pedido.confirmarPagamento();
+    expect(pedido.status).toBe(StatusPedido.PAGO);
+    pedido.confirmarEnvio();
+    expect(pedido.status).toBe(StatusPedido.ENVIADO);
+    expect(() => pedido.cancelar()).toThrow(Erros.PEDIDO_NAO_PODE_SER_CANCELADO);
+    expect(pedido.status).toBe(StatusPedido.ENVIADO);
+  });
+
+  test("Deve lancar erro ao tentar cancelar um pedido com status entregue", () => {
+    const clienteId = criarClienteIdValido();
+    const pedido = Pedido.create({
+      clienteId,
+      enderecoEntrega: criarEnderecoValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.confirmarCompra();
+    expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
+    pedido.confirmarPagamento();
+    expect(pedido.status).toBe(StatusPedido.PAGO);
+    pedido.confirmarEnvio();
+    expect(pedido.status).toBe(StatusPedido.ENVIADO);
+    pedido.confirmarEntrega();
+    expect(() => pedido.cancelar()).toThrow(Erros.PEDIDO_NAO_PODE_SER_CANCELADO);
+    expect(pedido.status).toBe(StatusPedido.ENTREGUE);
   });
 });
