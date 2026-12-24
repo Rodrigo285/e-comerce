@@ -37,6 +37,9 @@ export default class Estoque extends Entidade<Estoque, EstoqueProps> {
   }
 
   liberarReserva(quantidade: QuantidadeEstoque): QuantidadeEstoque {
+    if (quantidade.valor === 0) {
+      throw new Error(Erros.QUANTIDADE_ESTOQUE_INVALIDA);
+    }
     if (quantidade.valor > this._quantidadeReservada.valor) {
       throw new Error(Erros.QUANTIDADE_ESTOQUE_RESERVADA_INSUFICIENTE);
     }

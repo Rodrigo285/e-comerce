@@ -115,4 +115,26 @@ describe("Estoque", () => {
     expect(estoque.quantidadeDisponivel).toBe(70);
     expect(estoque.quantidadeReservada).toBe(30);
   });
+
+  test("Deve lancar erro os tentar liberar um quantidade solicitada igual a zero", () => {
+    const estoque = criarEstoqueValido(100, 30);
+    expect(estoque.quantidadeReservada).toBe(30);
+    expect(() => estoque.liberarReserva(QuantidadeEstoque.create(0))).toThrow(
+      Erros.QUANTIDADE_ESTOQUE_INVALIDA,
+    );
+    expect(estoque.quantidadeFisica).toBe(100);
+    expect(estoque.quantidadeReservada).toBe(30);
+    expect(estoque.quantidadeDisponivel).toBe(70);
+  });
+
+  test("Deve lancar erro os tentar liberar um quantidade solicitada maior de que a reservada", () => {
+    const estoque = criarEstoqueValido(100, 30);
+    expect(estoque.quantidadeReservada).toBe(30);
+    expect(() => estoque.liberarReserva(QuantidadeEstoque.create(50))).toThrow(
+      Erros.QUANTIDADE_ESTOQUE_RESERVADA_INSUFICIENTE,
+    );
+    expect(estoque.quantidadeFisica).toBe(100);
+    expect(estoque.quantidadeReservada).toBe(30);
+    expect(estoque.quantidadeDisponivel).toBe(70);
+  });
 });
