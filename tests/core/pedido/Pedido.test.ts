@@ -9,7 +9,7 @@ import Produto, { ProdutoProps } from "../../../src/core/produto/Produto";
 import { StatusPedido } from "../../../src/core/pedido/StatusPedido";
 import Endereco from "../../../src/core/shared/Endereco";
 import Id from "../../../src/core/shared/Id";
-import { pipeline } from "node:stream";
+import PedidoConfirmado from "../../../src/core/eventos/PedidoConfirmado";
 
 function criarEnderecoValido(): Endereco {
   return Endereco.create({
@@ -139,6 +139,25 @@ describe("Pedido", () => {
 
     expect(pedido.status).toBe(StatusPedido.ABERTO);
     pedido.confirmarCompra();
+    expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
+  });
+
+  test("Deve criar um pedido valido, e alterar o status de ABERTO para CONFIRMADO ao confirmar a compra e verificar o evento ", () => {
+    const pedido = Pedido.create({
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.confirmarCompra();
+    const eventos = pedido.obterEventosDominio();
+    expect(eventos).toHaveLength(1);
+    expect(eventos[0]).toBeInstanceOf(PedidoConfirmado);
+    expect(eventos[0]?.pedidoId).toBe(pedido.id);
+
     expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
   });
 

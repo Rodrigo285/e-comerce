@@ -6,6 +6,8 @@ import Erros from "../../constants/Erros";
 import Preco from "../shared/Preco";
 import Endereco from "../shared/Endereco";
 import Id from "../shared/Id";
+import EventoDominio from "../eventos/EventoDominio";
+import PedidoConfirmado from "../eventos/PedidoConfirmado";
 
 export interface PedidoProps extends EntidadeProps {
   clienteId: Id;
@@ -14,6 +16,7 @@ export interface PedidoProps extends EntidadeProps {
 
 export default class Pedido extends Entidade<Pedido, PedidoProps> {
   private readonly _itens: ItemPedido[];
+  private readonly _eventos: EventoDominio[] = [];
   private _status: StatusPedido;
   readonly enderecoEntrega: Endereco;
 
@@ -22,6 +25,25 @@ export default class Pedido extends Entidade<Pedido, PedidoProps> {
     this._itens = [];
     this._status = StatusPedido.ABERTO;
     this.enderecoEntrega = props.enderecoEntrega;
+  }
+
+  registrarEvento(evento: EventoDominio): void {
+    this._eventos.push(evento);
+  }
+
+  removerEvento(evento: EventoDominio): void {
+    const indice = this._eventos.indexOf(evento);
+    if (indice !== -1) {
+      this._eventos.splice(indice, 1);
+    }
+  }
+
+  obterEventosDominio(): EventoDominio[] {
+    return [...this._eventos];
+  }
+
+  limparEventosDominio(): void {
+    this._eventos.splice(0, this._eventos.length);
   }
 
   static create(props: PedidoProps): Pedido {
@@ -55,6 +77,7 @@ export default class Pedido extends Entidade<Pedido, PedidoProps> {
       throw new Error(Erros.PEDIDOS_SEM_ITENS);
     }
     this._status = StatusPedido.CONFIRMADO;
+    this.registrarEvento(new PedidoConfirmado(this.id));
   }
 
   confirmarPagamento(): void {
