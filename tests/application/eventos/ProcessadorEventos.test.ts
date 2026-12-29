@@ -2,7 +2,9 @@ import CEP from "../../../src/core/shared/CEP";
 import Cliente from "../../../src/core/cliente/Cliente";
 import Desconto from "../../../src/core/shared/Desconto";
 import Erros from "../../../src/constants/Erros";
-import ItemPedido, { ItemPedidoProps } from "../../../src/core/item-pedido/ItemPedido";
+import ItemPedido, {
+  ItemPedidoProps,
+} from "../../../src/core/item-pedido/ItemPedido";
 import Pedido from "../../../src/core/pedido/Pedido";
 import Preco from "../../../src/core/shared/Preco";
 import Produto, { ProdutoProps } from "../../../src/core/produto/Produto";
@@ -136,5 +138,33 @@ describe("ProcessadorEventos", () => {
     processador.processarEventos(pedido);
     expect(espiao).toHaveBeenCalledWith(evento);
     expect(pedido.obterEventosDominio()).toHaveLength(0);
+  });
+
+  test("Deve presevar o evento quando a distribuicao falhar", () => {
+    const pedido = Pedido.create({
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.confirmarCompra();
+    expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
+
+    const distribuidor = new DistribuidorEventos();
+    const manipulador = new RegistrarHistoricoEvento();
+    const evento = pedido.obterEventosDominio()[0]!;
+
+    distribuidor.inscrever(evento.tipo, manipulador);
+    jest.spyOn(manipulador, "tratar").mockImplementation(() => {
+      throw new Error("Falha ao tratar evento");
+    });
+
+    const processador = new ProcessadorEventos(distribuidor);
+    processador.processarEventos(pedido);
+
+    expect(pedido.obterEventosDominio()).toHaveLength(1);
   });
 });
