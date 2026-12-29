@@ -167,4 +167,38 @@ describe("ProcessadorEventos", () => {
 
     expect(pedido.obterEventosDominio()).toHaveLength(1);
   });
+
+  test("Deve continuar processando os demais eventos quando ocorrer uma falha na distribuicao", () => {
+    const pedido = Pedido.create({
+      clienteId: criarClienteIdValido(),
+      enderecoEntrega: criarEnderecoValido(),
+    });
+    pedido.adicionarItem(item1);
+    pedido.adicionarItem(item2);
+    pedido.adicionarItem(item3);
+
+    const manipulador = new RegistrarHistoricoEvento();
+
+    jest.spyOn(manipulador, "tratar").mockImplementationOnce(() => {
+      throw new Error("Falha ao tratar primeiro evento");
+    });
+
+    expect(pedido.status).toBe(StatusPedido.ABERTO);
+    pedido.confirmarCompra();
+    expect(pedido.status).toBe(StatusPedido.CONFIRMADO);
+
+    const distribuidor = new DistribuidorEventos();
+    const evento = pedido.obterEventosDominio()[0]!;
+
+    const segundoEvento = new PedidoConfirmado(pedido.id);
+    pedido.registrarEvento(segundoEvento);
+
+    distribuidor.inscrever(evento.tipo, manipulador);
+    distribuidor.inscrever(segundoEvento.tipo, manipulador);
+
+    const processador = new ProcessadorEventos(distribuidor);
+    processador.processarEventos(pedido);
+
+    expect(pedido.obterEventosDominio()).toHaveLength(1);
+  });
 });
